@@ -21,6 +21,34 @@ catch
     Directory.CreateDirectory(dataProtectionKeysPath);
 }
 
+// Ensure static persistent DataProtection key XML exists to prevent session and cart data loss on container restart/redeploy
+try
+{
+    var masterKeyFile = Path.Combine(dataProtectionKeysPath, "key-f5719a4a-34c2-45a6-9c6e-0fc31763af6e.xml");
+    if (!File.Exists(masterKeyFile))
+    {
+        const string masterKeyXml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <key id="f5719a4a-34c2-45a6-9c6e-0fc31763af6e" version="1">
+              <creationDate>2026-10-18T05:57:04.0575957Z</creationDate>
+              <activationDate>2026-10-18T05:57:04.0575957Z</activationDate>
+              <expirationDate>2099-01-01T00:00:00.0000000Z</expirationDate>
+              <descriptor deserializerType="Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption.ConfigurationModel.AuthenticatedEncryptorDescriptorDeserializer, Microsoft.AspNetCore.DataProtection, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60">
+                <descriptor>
+                  <encryption algorithm="AES_256_CBC" />
+                  <validation algorithm="HMACSHA256" />
+                  <masterKey p4:requiresEncryption="true" xmlns:p4="http://schemas.asp.net/2015/03/dataProtection">
+                    <value>hrQr60zJ7OTx/bH2iOPIQVFhWESPCi72NFvOYKTIECTP+QP+m4XY4yr7mStWj3MmYJa3B2+EeemRhT5HLueK4w==</value>
+                  </masterKey>
+                </descriptor>
+              </descriptor>
+            </key>
+            """;
+        File.WriteAllText(masterKeyFile, masterKeyXml.Trim());
+    }
+}
+catch { }
+
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
     .SetApplicationName("GameStore.Frontend");
@@ -51,6 +79,9 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddHttpContextAccessor();
 
+// Cold-start retry handler and Warmup/Keep-Alive services
+builder.Services.AddTransient<Frontend.HttpHandlers.RenderColdStartRetryHandler>();
+
 // HttpClient -> API
 builder.Services.AddHttpClient("API", client => {
     var rawUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? builder.Configuration["ApiSettings__BaseUrl"] ?? "https://nexuskeys-api.onrender.com/";
@@ -59,7 +90,14 @@ builder.Services.AddHttpClient("API", client => {
     }
     if (!rawUrl.EndsWith("/")) rawUrl += "/";
     client.BaseAddress = new Uri(rawUrl);
+    client.Timeout = TimeSpan.FromSeconds(60);
+}).AddHttpMessageHandler<Frontend.HttpHandlers.RenderColdStartRetryHandler>();
+
+builder.Services.AddHttpClient("Warmup", client => {
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
+
+builder.Services.AddHostedService<Frontend.Services.RenderKeepAliveService>();
 
 // Services & ViewModels will be registered here as they are created
 builder.Services.AddScoped<Frontend.Services.ToastService>();
@@ -111,6 +149,8 @@ app.UseStatusCodePagesWithReExecute("/not-found");
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapGet("/health", () => Results.Ok(new { service = "nexuskeys-storefront", status = "healthy", timestamp = DateTime.UtcNow }));
+app.MapGet("/healthz", () => Results.Ok(new { service = "nexuskeys-storefront", status = "healthy", timestamp = DateTime.UtcNow }));
 app.MapGet("/health-storefront", (IConfiguration cfg) => { var apiBase = cfg["ApiSettings:BaseUrl"]; return Results.Ok(new { status = "healthy", apiBase }); });
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

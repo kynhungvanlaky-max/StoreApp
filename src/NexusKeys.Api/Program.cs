@@ -280,6 +280,9 @@ app.MapGet("/login", () =>
 });
 
 // Versioned API contract. Legacy /api routes remain available during migration.
+app.MapGet("/health", () => Results.Ok(new { service = "nexuskeys-api", status = "healthy", timestamp = DateTime.UtcNow }));
+app.MapGet("/healthz", () => Results.Ok(new { service = "nexuskeys-api", status = "healthy", timestamp = DateTime.UtcNow }));
+
 const string v1Prefix = "/api/v1";
 app.MapGet(v1Prefix, () => Results.Ok(new
 {
@@ -348,5 +351,28 @@ if (!string.IsNullOrWhiteSpace(effectiveConnectionString))
         Console.WriteLine($"[DB INIT] Note: {ex.Message}");
     }
 }
+
+// Background startup warm-up to wake up Storefront and Admin when API boots
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    _ = Task.Run(async () =>
+    {
+        try
+        {
+            await Task.Delay(2000);
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            var targets = new[]
+            {
+                "https://nexuskeys-storefront.onrender.com/health",
+                "https://nexuskeys-admin.onrender.com/health"
+            };
+            foreach (var target in targets)
+            {
+                try { await client.GetAsync(target); } catch { }
+            }
+        }
+        catch { }
+    });
+});
 
 app.Run();

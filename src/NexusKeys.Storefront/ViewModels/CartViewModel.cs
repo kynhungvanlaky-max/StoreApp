@@ -15,6 +15,7 @@ namespace Frontend.ViewModels
         
         public decimal SelectedTotalAmount => Items.Where(i => i.IsSelected).Sum(i => i.Price);
         public int SelectedTotalItems => Items.Count(i => i.IsSelected);
+        public bool IsInitialized { get; private set; }
         
         public event Action? StateChanged;
 
@@ -26,18 +27,23 @@ namespace Frontend.ViewModels
 
         public async Task InitializeAsync()
         {
+            if (IsInitialized) return;
             try
             {
                 var result = await _storage.GetAsync<List<CartItem>>("cart_items");
                 if (result.Success && result.Value != null)
                 {
                     Items = result.Value;
-                    StateChanged?.Invoke();
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Ignore storage errors
+                Console.WriteLine($"[CART STORAGE NOTE] {ex.Message}");
+            }
+            finally
+            {
+                IsInitialized = true;
+                StateChanged?.Invoke();
             }
         }
 
@@ -104,6 +110,11 @@ namespace Frontend.ViewModels
 
         private async Task SaveCartAsync()
         {
+            if (!IsInitialized)
+            {
+                // Prevent wiping saved cart with empty items before storage read finishes
+                return;
+            }
             try
             {
                 await _storage.SetAsync("cart_items", Items);

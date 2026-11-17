@@ -17,6 +17,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<Backend.HttpHandlers.TokenHandler>();
+builder.Services.AddTransient<Backend.HttpHandlers.RenderColdStartRetryHandler>();
 
 builder.Services.AddHttpClient("API", client =>
 {
@@ -24,7 +25,17 @@ builder.Services.AddHttpClient("API", client =>
     if (!baseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) baseUrl = "https://" + baseUrl;
     if (!baseUrl.EndsWith("/")) baseUrl += "/";
     client.BaseAddress = new Uri(baseUrl);
-}).AddHttpMessageHandler<Backend.HttpHandlers.TokenHandler>();
+    client.Timeout = TimeSpan.FromSeconds(60);
+})
+.AddHttpMessageHandler<Backend.HttpHandlers.TokenHandler>()
+.AddHttpMessageHandler<Backend.HttpHandlers.RenderColdStartRetryHandler>();
+
+builder.Services.AddHttpClient("Warmup", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
+builder.Services.AddHostedService<Backend.Services.RenderKeepAliveService>();
 
 builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(options =>
 {
