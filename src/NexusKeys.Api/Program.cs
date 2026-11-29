@@ -255,20 +255,20 @@ app.MapCategoryEndpoints();
 // Fallback redirects for Admin Auth endpoints misdirected to API domain
 app.MapMethods("/Auth/Bridge", [HttpMethods.Post, HttpMethods.Get], () =>
 {
-    var adminUrl = Environment.GetEnvironmentVariable("AdminPortal__BaseUrl") ?? "https://nexuskeys-admin.onrender.com";
+    var adminUrl = Environment.GetEnvironmentVariable("AdminPortal__BaseUrl") ?? "https://nexuskeys-admin-production.up.railway.app";
     if (adminUrl.Contains("nexuskeys-api", StringComparison.OrdinalIgnoreCase))
     {
-        adminUrl = "https://nexuskeys-admin.onrender.com";
+        adminUrl = "https://nexuskeys-admin-production.up.railway.app";
     }
     return Results.Redirect($"{adminUrl.TrimEnd('/')}/Auth/Bridge", permanent: false, preserveMethod: true);
 });
 
 app.MapGet("/Auth/AutoLogin", (HttpContext context) =>
 {
-    var adminUrl = Environment.GetEnvironmentVariable("AdminPortal__BaseUrl") ?? "https://nexuskeys-admin.onrender.com";
+    var adminUrl = Environment.GetEnvironmentVariable("AdminPortal__BaseUrl") ?? "https://nexuskeys-admin-production.up.railway.app";
     if (adminUrl.Contains("nexuskeys-api", StringComparison.OrdinalIgnoreCase))
     {
-        adminUrl = "https://nexuskeys-admin.onrender.com";
+        adminUrl = "https://nexuskeys-admin-production.up.railway.app";
     }
     var query = context.Request.QueryString.Value;
     return Results.Redirect($"{adminUrl.TrimEnd('/')}/Auth/AutoLogin{query}", permanent: false);
@@ -276,7 +276,7 @@ app.MapGet("/Auth/AutoLogin", (HttpContext context) =>
 
 app.MapGet("/login", () =>
 {
-    return Results.Redirect("https://nexuskeys-admin.onrender.com/Auth/Login", permanent: false);
+    return Results.Redirect("https://nexuskeys-admin-production.up.railway.app/Auth/Login", permanent: false);
 });
 
 // Versioned API contract. Legacy /api routes remain available during migration.
@@ -363,8 +363,8 @@ app.Lifetime.ApplicationStarted.Register(() =>
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
             var targets = new[]
             {
-                "https://nexuskeys-storefront.onrender.com/health",
-                "https://nexuskeys-admin.onrender.com/health"
+                "https://nexuskeys-storefront-production.up.railway.app/health",
+                "https://nexuskeys-admin-production.up.railway.app/health"
             };
             foreach (var target in targets)
             {

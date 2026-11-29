@@ -13,7 +13,7 @@ window.adminPortalBridge = {
             if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
                 baseUrl = "http://localhost:3001";
             } else {
-                baseUrl = "https://nexuskeys-admin.onrender.com";
+                baseUrl = "https://nexuskeys-admin-production.up.railway.app";
             }
         }
 

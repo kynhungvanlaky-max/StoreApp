@@ -20,13 +20,14 @@ namespace Backend.Extensions
             if (string.IsNullOrWhiteSpace(frontendBase) ||
                 (!isLocal && (frontendBase.Contains("localhost", StringComparison.OrdinalIgnoreCase) || frontendBase.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase))) ||
                 frontendBase.Contains("nexuskeys-api.onrender.com", StringComparison.OrdinalIgnoreCase) ||
+                frontendBase.Contains("nexuskeys-api", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(frontendBase.Trim(), "nexuskeys-api", StringComparison.OrdinalIgnoreCase))
             {
                 if (isLocal)
                 {
                     return "http://localhost:5205";
                 }
-                return "https://nexuskeys-storefront.onrender.com";
+                return "https://nexuskeys-storefront-production.up.railway.app";
             }
 
             if (!frontendBase.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !frontendBase.StartsWith("https://", StringComparison.OrdinalIgnoreCase))

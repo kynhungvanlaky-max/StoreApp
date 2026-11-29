@@ -21,7 +21,7 @@ builder.Services.AddTransient<Backend.HttpHandlers.RenderColdStartRetryHandler>(
 
 builder.Services.AddHttpClient("API", client =>
 {
-    var baseUrl = builder.Configuration.GetValue<string>("ApiSettings:BaseUrl") ?? builder.Configuration.GetValue<string>("ApiSettings__BaseUrl") ?? "https://nexuskeys-api.onrender.com/";
+    var baseUrl = builder.Configuration.GetValue<string>("ApiSettings:BaseUrl") ?? builder.Configuration.GetValue<string>("ApiSettings__BaseUrl") ?? "https://nexuskeys-api-production.up.railway.app/";
     if (!baseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) baseUrl = "https://" + baseUrl;
     if (!baseUrl.EndsWith("/")) baseUrl += "/";
     client.BaseAddress = new Uri(baseUrl);

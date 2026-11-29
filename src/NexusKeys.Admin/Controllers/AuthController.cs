@@ -142,6 +142,7 @@ namespace Backend.Controllers
 
             var isTrustedOrigin = string.IsNullOrEmpty(requestOrigin) ||
                 string.Equals(requestOrigin, allowedOrigin, StringComparison.OrdinalIgnoreCase) ||
+                requestOrigin.Contains("up.railway.app", StringComparison.OrdinalIgnoreCase) ||
                 requestOrigin.Contains("nexuskeys-storefront.onrender.com", StringComparison.OrdinalIgnoreCase) ||
                 requestOrigin.Contains("localhost:5205", StringComparison.OrdinalIgnoreCase) ||
                 requestOrigin.Contains("localhost:5000", StringComparison.OrdinalIgnoreCase) ||

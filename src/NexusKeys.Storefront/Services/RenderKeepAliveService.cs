@@ -62,9 +62,9 @@ public class RenderKeepAliveService : BackgroundService
     {
         var isLocal = string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Development", StringComparison.OrdinalIgnoreCase);
 
-        var apiBase = _configuration["ApiSettings:BaseUrl"] ?? "https://nexuskeys-api.onrender.com/";
-        var adminBase = _configuration["AdminPortal:BaseUrl"] ?? "https://nexuskeys-admin.onrender.com/";
-        const string storefrontBase = "https://nexuskeys-storefront.onrender.com/";
+        var apiBase = _configuration["ApiSettings:BaseUrl"] ?? "https://nexuskeys-api-production.up.railway.app/";
+        var adminBase = _configuration["AdminPortal:BaseUrl"] ?? "https://nexuskeys-admin-production.up.railway.app/";
+        const string storefrontBase = "https://nexuskeys-storefront-production.up.railway.app/";
 
         if (isLocal && apiBase.Contains("localhost"))
         {

@@ -29,32 +29,32 @@ Hệ thống đã được **triển khai hoàn chỉnh trên môi trường Clo
 
 | Dịch vụ | Địa chỉ Trực tuyến (Live URL) | Trạng thái | Ghi chú Trải nghiệm |
 | :--- | :--- | :---: | :--- |
-| 🛒 **Web Khách Hàng (Storefront)** | [**nexuskeys-storefront.onrender.com**](https://nexuskeys-storefront.onrender.com) | 🟢 **Hoạt động** | Khám phá 29 game bom tấn, giỏ hàng, mua key, ví tiền |
-| 🔑 **Trang Đăng Nhập Storefront** | [**nexuskeys-storefront.onrender.com/login**](https://nexuskeys-storefront.onrender.com/login) | 🟢 **Hoạt động** | Tích hợp nút **1-Click Demo Admin** & Google OAuth |
-| 🛡️ **Cổng Quản Trị (Admin Portal)** | [**nexuskeys-admin.onrender.com**](https://nexuskeys-admin.onrender.com) | 🟢 **Hoạt động** | Dashboard doanh thu, kho key, đơn hàng, người dùng |
-| ⚡ **Backend REST API v1** | [**nexuskeys-api.onrender.com/api/v1/products**](https://nexuskeys-api.onrender.com/api/v1/products) | 🟢 **Hoạt động** | API dữ liệu trả về 29 tựa game mẫu theo chuẩn REST |
+| 🛒 **Web Khách Hàng (Storefront)** | [**nexuskeys-storefront-production.up.railway.app**](https://nexuskeys-storefront-production.up.railway.app) | 🟢 **Hoạt động** | Khám phá 29 game bom tấn, giỏ hàng, mua key, ví tiền |
+| 🔑 **Trang Đăng Nhập Storefront** | [**nexuskeys-storefront-production.up.railway.app/login**](https://nexuskeys-storefront-production.up.railway.app/login) | 🟢 **Hoạt động** | Tích hợp nút **1-Click Demo Admin** & Google OAuth |
+| 🛡️ **Cổng Quản Trị (Admin Portal)** | [**nexuskeys-admin-production.up.railway.app**](https://nexuskeys-admin-production.up.railway.app) | 🟢 **Hoạt động** | Dashboard doanh thu, kho key, đơn hàng, người dùng |
+| ⚡ **Backend REST API v1** | [**nexuskeys-api-production.up.railway.app/api/v1/products**](https://nexuskeys-api-production.up.railway.app/api/v1/products) | 🟢 **Hoạt động** | API dữ liệu trả về 29 tựa game mẫu theo chuẩn REST |
 
 > [!NOTE]
-> **Lưu ý khi mở lần đầu trên Render:**  
-> Do sử dụng gói Cloud miễn phí, nếu dịch vụ không nhận lượt truy cập trong 15 phút, máy chủ sẽ tạm chuyển sang chế độ ngủ (sleep). Lần tải đầu tiên có thể mất từ **30 - 50 giây** để khởi động lại container; các thao tác tiếp theo sẽ phản hồi tức thì.
+> **Hạ tầng Cloud Railway & Supabase PostgreSQL:**  
+> Hệ thống được triển khai trên nền tảng Cloud **Railway** kết nối trực tiếp đến hệ quản trị cơ sở dữ liệu **Supabase PostgreSQL**. Toàn bộ dịch vụ chạy 24/7 với phản hồi tức thì.
 
 ---
 
 ### ⚡ Hướng dẫn Đánh giá & Chấm điểm Nhanh (Live Demo Walkthrough)
 
 #### 1. Đăng nhập Quyền Quản trị viên (Admin) chỉ với 1 Cú Click:
-- **Cách 1 (Từ Web Storefront):** Vào [nexuskeys-storefront.onrender.com/login](https://nexuskeys-storefront.onrender.com/login) $\rightarrow$ Tại khung tím **"Tài khoản Demo Admin"**, bấm nút **"👑 Đăng nhập Admin"** để vào Storefront với vai trò Administrator (Ví có sẵn **50.000.000 đ**), hoặc bấm **"⚡ Vào Admin Portal"** để chuyển thẳng sang Cổng Quản trị.
-- **Cách 2 (Từ Admin Portal):** Vào [nexuskeys-admin.onrender.com](https://nexuskeys-admin.onrender.com) $\rightarrow$ Bấm nút **"⚡ Đăng nhập Demo Admin (1-Click)"** để vào thẳng Dashboard quản trị.
+- **Cách 1 (Từ Web Storefront):** Vào [nexuskeys-storefront-production.up.railway.app/login](https://nexuskeys-storefront-production.up.railway.app/login) $\rightarrow$ Tại khung tím **"Tài khoản Demo Admin"**, bấm nút **"👑 Đăng nhập Admin"** để vào Storefront với vai trò Administrator (Ví có sẵn **50.000.000 đ**), hoặc bấm **"⚡ Vào Admin Portal"** để chuyển thẳng sang Cổng Quản trị.
+- **Cách 2 (Từ Admin Portal):** Vào [nexuskeys-admin-production.up.railway.app](https://nexuskeys-admin-production.up.railway.app) $\rightarrow$ Bấm nút **"⚡ Đăng nhập Demo Admin (1-Click)"** để vào thẳng Dashboard quản trị.
 
 #### 2. Thử nghiệm Luồng Mua Hàng & Nhận License Key Bản Quyền Tự Động:
-1. Mở trang chủ [Storefront](https://nexuskeys-storefront.onrender.com), chọn một tựa game (ví dụ: *God of War Ragnarök*, *Elden Ring*, *Cyberpunk 2077*...).
+1. Mở trang chủ [Storefront](https://nexuskeys-storefront-production.up.railway.app), chọn một tựa game (ví dụ: *God of War Ragnarök*, *Elden Ring*, *Cyberpunk 2077*...).
 2. Bấm **"Thêm vào giỏ"** $\rightarrow$ Vào **Giỏ hàng** $\rightarrow$ Bấm **"Tiến hành thanh toán"**.
 3. Chọn phương thức **"Ví điện tử NexusPay"** (được trừ trực tiếp từ số dư tài khoản demo) hoặc chọn **VNPay / MoMo Sandbox**.
 4. Bấm **"Xác nhận thanh toán"**: Hệ thống xử lý giao dịch và tự động cấp phát mã License Key từ kho.
-5. Vào **"Tài khoản -> Quản lý License Key"** ([Library](https://nexuskeys-storefront.onrender.com/profile/library)) để xem key vừa mua: Hệ thống hỗ trợ **Ẩn/Hiện mã bản quyền (Mask/Reveal)** và nút **Copy 1-Click**.
+5. Vào **"Tài khoản -> Quản lý License Key"** ([Library](https://nexuskeys-storefront-production.up.railway.app/profile/library)) để xem key vừa mua: Hệ thống hỗ trợ **Ẩn/Hiện mã bản quyền (Mask/Reveal)** và nút **Copy 1-Click**.
 
 #### 3. Thử nghiệm Cổng Quản Trị (Admin Portal):
-1. Đăng nhập vào [Admin Portal](https://nexuskeys-admin.onrender.com).
+1. Đăng nhập vào [Admin Portal](https://nexuskeys-admin-production.up.railway.app).
 2. Xem **Dashboard thống kê**: Doanh thu, số lượng đơn hàng, người dùng, biểu đồ trực quan, cảnh báo key sắp hết (*Low-stock alerts*).
 3. Thử các phân hệ:
    - **Kho License Key:** Xem danh sách mã bản quyền, trạng thái (`Available`, `Sold`), thử tính năng nhập thêm key theo lô.
@@ -339,12 +339,12 @@ Dự án đã sẵn sàng triển khai tự động lên nền tảng đám mây
 
 | Service | Tên Biến Môi Trường | Giá trị chuẩn | Mục đích |
 | :--- | :--- | :--- | :--- |
-| **`nexuskeys-api`** | `DATABASE_URL` | Auto linked từ `gamestore-db` | Kết nối CSDL PostgreSQL |
+| **`nexuskeys-api`** | `DATABASE_URL` | Chuỗi kết nối Supabase PostgreSQL | Kết nối CSDL PostgreSQL Supabase |
 | **`nexuskeys-api`** | `Jwt__Key` | Chuỗi bí mật >= 32 ký tự | Ký mã hóa JWT Token |
-| **`nexuskeys-storefront`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api.onrender.com/` | Gọi Backend REST API |
-| **`nexuskeys-storefront`** | `AdminPortal__BaseUrl` | `https://nexuskeys-admin.onrender.com/` | SSO Bridge vào Admin |
-| **`nexuskeys-admin`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api.onrender.com/` | Admin xác thực & lấy dữ liệu |
-| **`nexuskeys-admin`** | `AppSettings__FrontendBaseUrl` | `https://nexuskeys-storefront.onrender.com/` | Chuyển tiếp người dùng về Web |
+| **`nexuskeys-storefront`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api-production.up.railway.app/` | Gọi Backend REST API |
+| **`nexuskeys-storefront`** | `AdminPortal__BaseUrl` | `https://nexuskeys-admin-production.up.railway.app/` | SSO Bridge vào Admin |
+| **`nexuskeys-admin`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api-production.up.railway.app/` | Admin xác thực & lấy dữ liệu |
+| **`nexuskeys-admin`** | `AppSettings__FrontendBaseUrl` | `https://nexuskeys-storefront-production.up.railway.app/` | Chuyển tiếp người dùng về Web |
 
 ---
 

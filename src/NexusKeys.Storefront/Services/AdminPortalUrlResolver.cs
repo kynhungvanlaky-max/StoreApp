@@ -40,14 +40,14 @@ namespace Frontend.Services
                 return adminUrl.TrimEnd('/');
             }
 
-            // In production / Cloud (Render):
+            // In production / Cloud (Railway/Render):
             if (string.IsNullOrWhiteSpace(adminUrl) ||
                 adminUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase) ||
                 adminUrl.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
                 adminUrl.Contains("nexuskeys-api", StringComparison.OrdinalIgnoreCase) ||
                 adminUrl.Contains("nexuskeys-storefront", StringComparison.OrdinalIgnoreCase))
             {
-                return "https://nexuskeys-admin.onrender.com";
+                return "https://nexuskeys-admin-production.up.railway.app";
             }
 
             if (!adminUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !adminUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))

@@ -6,9 +6,9 @@
     }
 
     const endpoints = [
-        'https://nexuskeys-api.onrender.com/health',
-        'https://nexuskeys-admin.onrender.com/health',
-        'https://nexuskeys-storefront.onrender.com/health'
+        'https://nexuskeys-api-production.up.railway.app/health',
+        'https://nexuskeys-admin-production.up.railway.app/health',
+        'https://nexuskeys-storefront-production.up.railway.app/health'
     ];
 
     function pingAll() {
