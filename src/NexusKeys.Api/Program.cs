@@ -328,8 +328,11 @@ if (!string.IsNullOrWhiteSpace(effectiveConnectionString))
         {
             if (db.Database.CanConnect())
             {
-                using var conn = db.Database.GetDbConnection();
-                conn.Open();
+                var conn = db.Database.GetDbConnection();
+                if (conn.State != System.Data.ConnectionState.Open)
+                {
+                    conn.Open();
+                }
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'Products'";
                 var countObj = cmd.ExecuteScalar();
