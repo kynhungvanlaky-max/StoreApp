@@ -322,7 +322,26 @@ if (!string.IsNullOrWhiteSpace(effectiveConnectionString))
     try
     {
         var databaseCreator = Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Storage.IRelationalDatabaseCreator>(db.Database);
-        if (databaseCreator != null && !databaseCreator.HasTables())
+        
+        bool hasPublicTables = false;
+        try
+        {
+            if (db.Database.CanConnect())
+            {
+                using var conn = db.Database.GetDbConnection();
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'Products'";
+                var countObj = cmd.ExecuteScalar();
+                hasPublicTables = Convert.ToInt64(countObj) > 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DB INIT] Check public tables note: {ex.Message}");
+        }
+
+        if (!hasPublicTables && databaseCreator != null)
         {
             try
             {
