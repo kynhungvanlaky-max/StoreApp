@@ -12,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,8 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 
-// Helper function to normalize connection strings (handles Render/Heroku/Supabase postgresql:// URI format)
+// Helper function to normalize connection strings (handles Render/Heroku/Supabase postgresql:// URI format
+// and enforces a safe Npgsql Maximum Pool Size to prevent Supabase 53300 connection exhaustion)
 static string NormalizePostgresConnectionString(string? connStr)
 {
     if (string.IsNullOrWhiteSpace(connStr)) return string.Empty;
@@ -35,21 +37,30 @@ static string NormalizePostgresConnectionString(string? connStr)
             var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
             var database = uri.AbsolutePath.TrimStart('/');
             var port = uri.Port > 0 ? uri.Port : 5432;
-            return $"Host={uri.Host};Port={port};Database={database};Username={username};Password={password};SSL Mode=Prefer;Trust Server Certificate=true;Pooling=true;";
+            return $"Host={uri.Host};Port={port};Database={database};Username={username};Password={password};SSL Mode=Prefer;Trust Server Certificate=true;Pooling=true;Maximum Pool Size=40;Minimum Pool Size=2;Connection Idle Lifetime=30;Timeout=30;Command Timeout=60;";
         }
         catch
         {
             return connStr;
         }
     }
+
+    // Enforce safe pool cap for key-value PostgreSQL strings if Maximum Pool Size was not explicitly provided
+    if (!connStr.Contains("Maximum Pool Size", StringComparison.OrdinalIgnoreCase) &&
+        !connStr.Contains("MaxPoolSize", StringComparison.OrdinalIgnoreCase))
+    {
+        var trimmed = connStr.TrimEnd().TrimEnd(';');
+        return $"{trimmed};Pooling=true;Maximum Pool Size=40;Minimum Pool Size=2;Connection Idle Lifetime=30;";
+    }
+
     return connStr;
 }
 
-// Configure port dynamically for environments like Render, Railway, Cloud Run
+// Configure port dynamically with dual-stack IPv4+IPv6 binding (required for Railway Private Network)
 var port = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrWhiteSpace(port))
 {
-    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    builder.WebHost.UseUrls($"http://+:{port}");
 }
 
 // Add services to the container.
@@ -97,28 +108,51 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// Configure Rate Limiting
+// Configure Rate Limiting partitioned per client IP (prevents global lockout across users)
+static string GetClientIpPartitionKey(HttpContext context)
+{
+    var forwarded = context.Request.Headers["X-Forwarded-For"].FirstOrDefault();
+    if (!string.IsNullOrWhiteSpace(forwarded))
+    {
+        var firstIp = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(firstIp))
+        {
+            return firstIp;
+        }
+    }
+    return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+}
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddFixedWindowLimiter("auth", opt =>
-    {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 10;
-        opt.QueueLimit = 0;
-    });
-    options.AddFixedWindowLimiter("coupon", opt =>
-    {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 15;
-        opt.QueueLimit = 0;
-    });
-    options.AddFixedWindowLimiter("chat", opt =>
-    {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 20;
-        opt.QueueLimit = 0;
-    });
+    options.AddPolicy("auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: GetClientIpPartitionKey(context),
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 10,
+                QueueLimit = 0
+            }));
+    options.AddPolicy("coupon", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: GetClientIpPartitionKey(context),
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 15,
+                QueueLimit = 0
+            }));
+    options.AddPolicy("chat", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: GetClientIpPartitionKey(context),
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 20,
+                QueueLimit = 0
+            }));
 });
 
 // Configure CORS - đọc origins từ config
@@ -197,7 +231,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-if (!app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment() && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RAILWAY_ENVIRONMENT_NAME")))
 {
     app.UseHttpsRedirection();
 }

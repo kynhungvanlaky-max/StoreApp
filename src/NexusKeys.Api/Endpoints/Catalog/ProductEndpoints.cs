@@ -28,11 +28,12 @@ namespace GameStore.API.Endpoints
                 page = Math.Max(1, page);
                 pageSize = Math.Clamp(pageSize, 1, 100);
 
+                bool isCacheable = string.IsNullOrWhiteSpace(search);
                 string catKey = categories != null ? string.Join(",", categories) : string.Empty;
                 string priceKey = priceRanges != null ? string.Join(",", priceRanges) : string.Empty;
-                string cacheKey = $"products_v{CacheKeys.ProductVersion}_{page}_{pageSize}_{search}_{catKey}_{priceKey}_{sortBy}_{status}_{pricing}_{type}";
+                string cacheKey = $"products_v{CacheKeys.ProductVersion}_{page}_{pageSize}_{catKey}_{priceKey}_{sortBy}_{status}_{pricing}_{type}";
 
-                if (cache != null && cache.TryGetValue(cacheKey, out object? cachedResult) && cachedResult != null)
+                if (isCacheable && cache != null && cache.TryGetValue(cacheKey, out object? cachedResult) && cachedResult != null)
                 {
                     return Results.Ok(cachedResult);
                 }
@@ -211,7 +212,10 @@ namespace GameStore.API.Endpoints
                     PageSize = pageSize
                 };
 
-                cache?.Set(cacheKey, responsePayload, TimeSpan.FromSeconds(60));
+                if (isCacheable)
+                {
+                    cache?.Set(cacheKey, responsePayload, TimeSpan.FromSeconds(60));
+                }
 
                 return Results.Ok(responsePayload);
             });

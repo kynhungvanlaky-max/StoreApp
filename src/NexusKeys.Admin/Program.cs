@@ -5,11 +5,11 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 
-// Configure port dynamically for environments like Render, Railway, Cloud Run
+// Configure port dynamically with dual-stack IPv4+IPv6 binding (for Railway/Render/Cloud Run)
 var port = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrWhiteSpace(port))
 {
-    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    builder.WebHost.UseUrls($"http://+:{port}");
 }
 
 // Add services to the container.

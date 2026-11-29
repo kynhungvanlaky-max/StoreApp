@@ -1066,16 +1066,22 @@
         {
             // Silently fall back to predefined mappings
         }
+    }
 
-        _autoSlideTimer = new System.Threading.Timer(_ =>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && _autoSlideTimer == null)
         {
-            if (_isPaused) return;
-            InvokeAsync(() =>
+            _autoSlideTimer = new System.Threading.Timer(_ =>
             {
-                _heroIndex = (_heroIndex + 1) % _slides.Length;
-                StateHasChanged();
-            });
-        }, null, 5000, 5000);
+                if (_isPaused) return;
+                InvokeAsync(() =>
+                {
+                    _heroIndex = (_heroIndex + 1) % _slides.Length;
+                    StateHasChanged();
+                });
+            }, null, 5000, 5000);
+        }
     }
 
     private void SetHeroSlide(int index)
