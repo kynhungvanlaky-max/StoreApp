@@ -18,14 +18,15 @@
   <img src="https://img.shields.io/badge/Tailwind_CSS-3.4+-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/Docker-Multi--stage-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
   <img src="https://img.shields.io/badge/Tests-72%2F72%20Passed%20(100%25)-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Tests Passed" />
-  <img src="https://img.shields.io/badge/Render-Deployed%20Live-46E3B7?style=for-the-badge&logo=render&logoColor=white" alt="Render Deployed" />
+  <img src="https://img.shields.io/badge/Railway-Deployed%20Live-0B0D0E?style=for-the-badge&logo=railway&logoColor=white" alt="Railway Deployed" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL%2017-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase PostgreSQL" />
 </p>
 
 ---
 
 ## 🌐 TRẢI NGHIỆM TRỰC TUYẾN (LIVE WEB DEMO)
 
-Hệ thống đã được **triển khai hoàn chỉnh trên môi trường Cloud (Render)**, bạn có thể trải nghiệm trực tiếp ngay trên trình duyệt mà không cần cài đặt bất kỳ công cụ nào:
+Hệ thống đã được **triển khai hoàn chỉnh trên môi trường Cloud Railway kết hợp CSDL Supabase PostgreSQL**, bạn có thể trải nghiệm trực tiếp ngay trên trình duyệt mà không cần cài đặt bất kỳ công cụ nào:
 
 | Dịch vụ | Địa chỉ Trực tuyến (Live URL) | Trạng thái | Ghi chú Trải nghiệm |
 | :--- | :--- | :---: | :--- |
@@ -127,7 +128,7 @@ flowchart TD
     end
 
     subgraph PersistenceLayer ["Tầng Lưu Trữ & Dịch Vụ Ngoài"]
-        PostgresDB[("🐘 PostgreSQL Database<br/>(Managed Render / Local)")]
+        PostgresDB[("🐘 PostgreSQL Database<br/>(Supabase Cloud / Local)")]
         ExternalAPIs["☁️ VNPay Sandbox / MoMo API / Google AI Studio"]
     end
 
@@ -267,7 +268,7 @@ datn/
 
 ### 4.1. Yêu cầu Tiên quyết (Prerequisites)
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [PostgreSQL 16+](https://www.postgresql.org/download/) (hoặc sử dụng dịch vụ PostgreSQL Cloud như Render/Supabase)
+- [PostgreSQL 16+](https://www.postgresql.org/download/) (hoặc sử dụng dịch vụ PostgreSQL Cloud như Supabase/Railway)
 - [Git](https://git-scm.com/)
 
 ### 4.2. Các bước Cài đặt & Khởi chạy
@@ -327,24 +328,33 @@ Sau khi chạy, truy cập trình duyệt tại:
 
 ## ☁️ 5. Hướng dẫn Triển khai Cloud (Cloud Deployment Guide)
 
-Dự án đã sẵn sàng triển khai tự động lên nền tảng đám mây **Render** qua tệp cấu hình **Infrastructure as Code** [`render.yaml`](render.yaml).
+Hệ thống được thiết kế theo chuẩn microservices container hóa (Docker Multi-stage), vận hành thực tế 24/7 trên nền tảng **Railway** kết hợp cơ sở dữ liệu **Supabase PostgreSQL 17**.
 
-### Kiến trúc Triển khai trên Render:
-1. **Database:** PostgreSQL Managed Service (`gamestore-db`).
-2. **API Service:** Web Service Docker `nexuskeys-api` (`Dockerfile.api`).
-3. **Storefront Service:** Web Service Docker `nexuskeys-storefront` (`Dockerfile.frontend`).
-4. **Admin Portal Service:** Web Service Docker `nexuskeys-admin` (`Dockerfile.backend`).
+### 5.1. Kiến trúc Triển khai trên Railway & Supabase:
+1. **Database:** CSDL đám mây **Supabase PostgreSQL 17** với khả năng mở rộng cao, kết nối trực tiếp hoặc qua Connection Pooler.
+2. **API Service (`nexuskeys-api`):** Web Service Docker xây dựng từ `Dockerfile.api`, lắng nghe cổng `5021`, tích hợp EF Core tự động khởi tạo bảng (`CreateTables`) và nạp dữ liệu mẫu (`Seed`).
+3. **Storefront Service (`nexuskeys-storefront`):** Web Service Docker xây dựng từ `Dockerfile.frontend`, lắng nghe cổng `5205`, giao tiếp REST API v1 và SignalR với Backend API.
+4. **Admin Portal Service (`nexuskeys-admin`):** Web Service Docker xây dựng từ `Dockerfile.backend`, lắng nghe cổng `3001`, tích hợp SSO Token Bridge chuyển hướng xác thực an toàn.
 
-### Các biến môi trường cần lưu ý trên Render:
+### 5.2. Các biến môi trường cần lưu ý trên Railway:
 
 | Service | Tên Biến Môi Trường | Giá trị chuẩn | Mục đích |
 | :--- | :--- | :--- | :--- |
-| **`nexuskeys-api`** | `DATABASE_URL` | Chuỗi kết nối Supabase PostgreSQL | Kết nối CSDL PostgreSQL Supabase |
-| **`nexuskeys-api`** | `Jwt__Key` | Chuỗi bí mật >= 32 ký tự | Ký mã hóa JWT Token |
-| **`nexuskeys-storefront`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api-production.up.railway.app/` | Gọi Backend REST API |
-| **`nexuskeys-storefront`** | `AdminPortal__BaseUrl` | `https://nexuskeys-admin-production.up.railway.app/` | SSO Bridge vào Admin |
-| **`nexuskeys-admin`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api-production.up.railway.app/` | Admin xác thực & lấy dữ liệu |
-| **`nexuskeys-admin`** | `AppSettings__FrontendBaseUrl` | `https://nexuskeys-storefront-production.up.railway.app/` | Chuyển tiếp người dùng về Web |
+| **`nexuskeys-api`** | `DATABASE_URL` | `Host=db.<ref>.supabase.co;Port=5432;...;SSL Mode=Require;Trust Server Certificate=true;` | Kết nối CSDL PostgreSQL Supabase |
+| **`nexuskeys-api`** | `Jwt__Key` | Chuỗi bí mật >= 32 ký tự | Ký mã hóa JWT Bearer Token |
+| **`nexuskeys-api`** | `PORT` | `5021` | Cổng HTTP lắng nghe của container API |
+| **`nexuskeys-api`** | `AdminPortal__BaseUrl` | `https://nexuskeys-admin-production.up.railway.app` | URL Cổng Quản trị phục vụ CORS và chuyển hướng |
+| **`nexuskeys-api`** | `Storefront__BaseUrl` | `https://nexuskeys-storefront-production.up.railway.app` | URL Web Khách hàng phục vụ CORS |
+| **`nexuskeys-storefront`** | `PORT` | `5205` | Cổng HTTP lắng nghe của Storefront |
+| **`nexuskeys-storefront`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api-production.up.railway.app/` | Gọi Backend REST API v1 |
+| **`nexuskeys-storefront`** | `AdminPortal__BaseUrl` | `https://nexuskeys-admin-production.up.railway.app/` | Chuyển tiếp người dùng qua SSO Bridge vào Admin |
+| **`nexuskeys-admin`** | `PORT` | `3001` | Cổng HTTP lắng nghe của Admin Portal |
+| **`nexuskeys-admin`** | `ApiSettings__BaseUrl` | `https://nexuskeys-api-production.up.railway.app/` | Admin xác thực & truy xuất dữ liệu |
+| **`nexuskeys-admin`** | `AppSettings__FrontendBaseUrl` | `https://nexuskeys-storefront-production.up.railway.app/` | Liên kết quay lại trang chủ Cửa hàng |
+
+### 5.3. Quy trình Triển khai Tự động (CI/CD):
+- Mỗi khi có commit mới được đẩy (push) lên nhánh `main` của kho mã nguồn GitHub [kynhungvanlaky-max/StoreApp](https://github.com/kynhungvanlaky-max/StoreApp), Railway sẽ tự động kích hoạt tiến trình build Dockerfile đa tầng và deploy không gián đoạn (Zero-Downtime Deployment).
+- Hệ thống hỗ trợ Blueprint `render.yaml` dự phòng cho các môi trường triển khai container khác.
 
 ---
 
